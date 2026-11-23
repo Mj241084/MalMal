@@ -1,0 +1,25 @@
+{% load core_tags jalali_tags panel_tags %}
+{% if rows %}
+  <ul class="flex flex-col gap-2">
+    {% for row in rows %}
+      <li class="bg-base-100 border rounded-box p-3 flex items-center gap-3">
+        <span class="w-20 h-12 shrink-0 rounded-lg bg-white border overflow-hidden flex items-center justify-center">
+          {% if row.article.cover %}<img src="{{ row.article.cover|thumb_url }}" alt="" width="80" height="48" loading="lazy" class="w-full h-full object-cover">{% else %}{% icon "image" size=18 class="text-ink-3" %}{% endif %}
+        </span>
+        <div class="min-w-0 flex-1 flex flex-col gap-1">
+          {% if can_change %}<a href="{% url 'panel:article_edit' row.article.pk %}" class="text-small font-medium line-clamp-1">{{ row.article.title|fa_text }}</a>
+          {% else %}<span class="text-small font-medium line-clamp-1">{{ row.article.title|fa_text }}</span>{% endif %}
+          <span class="flex flex-wrap items-center gap-2 text-label text-ink-3">
+            <span class="flex items-center gap-1"><span class="status {{ row.dot }}"></span>{{ row.label }}</span>
+            {% if row.article.published_at %}<span class="num">{{ row.article.published_at|to_jalali:"%Y/%m/%d" }}</span>{% endif %}
+            <span><span class="num">{{ row.article.word_count|fa_digits }}</span> کلمه</span>
+          </span>
+        </div>
+        {% if row.state == "live" %}<a href="{{ row.article.get_absolute_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm h-10 text-ink-2 shrink-0">مشاهده</a>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% include "panel/partials/_pagination.html" with target="#articles-results" %}
+{% else %}
+  {% include "partials/_empty_state.html" with title="مقاله‌ای پیدا نشد" description="با «افزودن مقاله» شروع کنید یا فیلترها را تغییر دهید" %}
+{% endif %}

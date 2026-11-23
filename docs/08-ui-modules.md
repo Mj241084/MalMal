@@ -35,6 +35,7 @@
 |-------|------|-----------|--------------|-------|
 | panel | `panel.js` | — (فقط attribute و رویداد) | پل toast برای `HX-Trigger: {"mm:toast": {...}}` به `MM.ui.toast`؛ `[data-copy]` (کپی در کلیپ‌بورد)؛ `[data-toman-hint]` (نمایش زنده‌ی «۱٬۲۵۰٬۰۰۰ تومان»)؛ `[data-discount-from]` (٪ تخفیف زنده)؛ `[data-when="field"][data-values="a,b"]` (نمایش فیلد وابسته، فقط پنهان‌کردن و بدون `disabled`)؛ `input[type=file][data-preview="#img"]` (پیش‌نمایش عکس انتخاب‌شده) | برنامه‌ریزی‌شده — P9 |
 | upload | `upload.js` | — (فقط attribute) | `[data-dropzone]` (drop ← `input.files` ← رویداد `change`)؛ ارسال نوبتی حداکثر ۳ فایل؛ نوار پیشرفت | برنامه‌ریزی‌شده — P11 |
+| editor | `editor.js` | `MM.editor.run(name)` | `[data-md-editor]`، `textarea[data-md-target]`، `[data-md-action="h2\|h3\|bold\|link\|ul\|ol\|quote\|table"]`، `[data-md-tab="write\|preview"]` و `[data-md-pane]`، `[data-md-image="<id>"]`. فقط در `templates/panel/articles/form.html` بارگذاری می‌شود | فعال |
 | richtext | `richtext.js` | بسته به D46 `[OPEN]` | بسته به D46؛ اگر textarea ساده بماند این فایل ساخته نمی‌شود | برنامه‌ریزی‌شده — P11 (مشروط به D46) |
 
 همه با `MM.init(name, fn)` ثبت می‌شوند و idempotent‌اند (قاعده‌ی ۳ بالا). دیالوگ مشترک `#mm-dialog` از P9 در partial `partials/_mm_dialog.html` است و هر دو base (فروشگاه و پنل) آن را include می‌کنند؛ قرارداد `MM.ui` عوض نمی‌شود.
@@ -48,6 +49,7 @@
 4. تغییر ناسازگار فقط با grep روی همه‌ی استفاده‌ها و ثبت در «تغییرات».
 
 ## تغییرات
+- ۰.۱۱ — `editor.js` (ویرایشگر مقاله: نوار ابزار Markdown، تب پیش‌نمایش، «درج در متن»)؛ `[data-share-done]` در `shell.js` پیام کپی را از attribute می‌خواند.
 - ۰.۱۰ — `scroll.js`: اسکرول نرم چرخ ماوس و لینک‌های `#id` (فقط فروشگاه).
 - ۰.۹ — `addresses.js`: فرم آدرس باز و پرشده در checkout پیش از ارسال سفارش ذخیره می‌شود (پرداخت بدون کلیک دوم ادامه می‌یابد)؛ فرم خالی نادیده گرفته می‌شود؛ بدون آدرس ذخیره‌شده فرم باز و toast می‌شود. تشخیص «پر بودن» از مقدار فیلدهای الزامی است، نه event ردیابی (فرم خطادارِ دوباره‌رندرشده «دست‌نخورده» حساب می‌شد).
 - ۰.۸ — بخش «ماژول‌های پنل»: ردیف‌های برنامه‌ریزی‌شده‌ی `panel.js` (P9)، `upload.js` و `richtext.js` (P11)، و استخراج `#mm-dialog` به `partials/_mm_dialog.html` (بدون تغییر رفتار).

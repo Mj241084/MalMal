@@ -29,6 +29,7 @@
 | `orders` | Order، OrderItem، OrderStatusLog، ShippingMethod |
 | `payments` | PaymentGateway، Payment، adapterها |
 | `engagement` | Like، Review، ProductDailyStat، StockSubscription |
+| `articles` | Article، ArticleImage (Markdown، رندر سمت سرور، کتابخانه‌ی عکس) |
 | `search` | ایندکس FTS5 و منطق جستجو |
 | `notifications` | SmsLog، adapter پیامک |
 | `panel` | پنل مدیریت اختصاصی (P9 تا P15، `09-panel-spec.md`). **مدل و مهاجرت ندارد**؛ ممیزی روی `django.contrib.admin.LogEntry` (D38) |
@@ -156,6 +157,10 @@
 **Review**: `user`, `product`, `rating` 1–5, `body`, `status`, `is_verified_buyer`, `moderated_by`, `moderated_at`, `rejection_reason` (داخلی، متن آزاد کوتاه), `admin_reply`. بدون `title` (P4). unique `(user, product)`، `CheckConstraint` برای `rating` بین ۱ و ۵، ایندکس `(product, status, -created_at)`.
 **ProductDailyStat**: `product`, `date`, `purchases`. **بدون `views`** (P4). unique `(product, date)`. برای محاسبه‌ی ۳۰ روزه‌ی غلتان.
 **StockSubscription** `[DECIDED]` (فاز P6): `user`, `variant`, `restocked_at` null، `notified_at` null، `created_at`. unique `(user, variant)` فقط برای اشتراک **باز** (`notified_at IS NULL`)؛ ایندکس `(variant, notified_at)`. `restocked_at` را تنها موجودشدن واقعی (مسیر `Variant.save()`) می‌گذارد، نه برگشت موجودی از انقضا/لغو رزرو؛ دستور `send_back_in_stock` بعد از ارسال `notified_at` را ثبت می‌کند و اشتراک بسته می‌شود. جزئیات در `02` بخش ۱۳.
+
+### articles
+**Article**: `title`, `slug` (یکتا، یونیکد)، `excerpt`، `body_md` (Markdown منبع)، `body_html`، `toc` (JSON فهرست `h2/h3`)، `word_count`، `cover` (FK به `ArticleImage`، `SET_NULL`)، `status` (`draft`/`published`)، `published_at`، `seo_title`، `seo_description`. `body_html`/`toc`/`word_count`/`slug`/`published_at` **مشتق‌اند** و فقط `Article.save()` می‌نویسدشان (D51)؛ `Article.objects…update()` ممنوع. ایندکس `(status, -published_at)`.
+**ArticleImage**: `article`, `image`, `alt`, `width`, `height`, `widths` (JSON `{عرض: مسیر WebP}`). اندازه‌ی واقعی با `ImageOps.exif_transpose` خوانده می‌شود تا CLS صفر بماند.
 
 ### notifications
 **SmsLog**: `mobile`, `kind` (کلید قالب در `05`)، `provider_message_id`, `status`, `error`, `created_at`. بدون مقدار کد OTP. نگه‌داری ۹۰ روز طبق D33 و پاک‌سازی از ادمین یا job دوره‌ای P6.
@@ -340,6 +345,7 @@ CREATE VIRTUAL TABLE product_fts USING fts5(
 
 ## ۱۱. تغییرات
 
+- ۰.۳.۱۷ — اپ `articles` (Article، ArticleImage)؛ بدنه‌ی مقاله فقط با `Article.save()` رندر می‌شود.
 - ۰.۳.۱۶ — شش فیلد شبکه‌ی اجتماعی روی SiteSettings؛ رجیستری در apps/core/social.py.
 - ۰.۳.۱۵ — اصلاحات بازبینی: search_text و ردیف FTS با تغییر نام یا والد دسته (invalidate_category با reindex_search) و تغییر sku یا options تنوع به‌روز می‌شوند؛ move_subtree پیشوند category_path را با Concat/Substr عوض می‌کند (نه Replace).
 - ۰.۳.۱۴ (P13) — بدون مدل و مهاجرت؛ `marketing.services.rule_queryset` و `banner_target_dead` اضافه شد و `collection_products` به `rule_queryset` واگذار می‌کند.

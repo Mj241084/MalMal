@@ -14,6 +14,7 @@ from django.urls import reverse
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
+from apps.articles.models import Article
 from apps.catalog.models import Brand, Category, Product
 from apps.core import social
 from apps.core.models import StaticPage
@@ -28,7 +29,10 @@ class _Base(Sitemap):
 
 class StaticViews(_Base):
     def items(self):
-        return ["core:home", "marketing:collection_list"]
+        names = ["core:home", "marketing:collection_list"]
+        if Article.objects.published().exists():  # an empty list page is not worth indexing
+            names.append("articles:list")
+        return names
 
     def location(self, name):
         return reverse(name)
@@ -80,6 +84,14 @@ class Pages(_Base):
         return obj.updated_at
 
 
+class Articles(_Base):
+    def items(self):
+        return Article.objects.published().only("id", "slug", "updated_at")
+
+    def lastmod(self, obj):
+        return obj.updated_at
+
+
 SITEMAPS = {
     "static": StaticViews,
     "products": Products,
@@ -87,6 +99,7 @@ SITEMAPS = {
     "brands": Brands,
     "collections": Collections,
     "pages": Pages,
+    "articles": Articles,
 }
 
 PRIVATE_PATHS = (

@@ -1,0 +1,26 @@
+{% load core_tags jalali_tags catalog_tags %}
+<article class="card bg-base-100 border rounded-box overflow-hidden transition-colors hover:bg-base-300 h-full">
+  <a href="{{ article.get_absolute_url }}" class="flex flex-col h-full">
+    <div class="aspect-video bg-white border-b overflow-hidden flex items-center justify-center">
+      {% if article.cover %}
+        <img src="{{ article.cover|image_url }}" srcset="{{ article.cover|srcset }}"
+             sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+             {% if article.cover.width %}width="{{ article.cover.width }}" height="{{ article.cover.height }}"{% endif %}
+             alt="{{ article.cover.alt|default:article.title }}" loading="lazy" decoding="async"
+             class="w-full h-full object-cover">
+      {% else %}
+        <span class="text-ink-3">{% icon "image" size=40 %}</span>
+      {% endif %}
+    </div>
+    <div class="p-4 flex flex-col gap-2 flex-1">
+      {% with tag=card_heading|default:"h2" %}
+        <{{ tag }} class="text-lead font-medium line-clamp-2">{{ article.title|fa_text }}</{{ tag }}>
+      {% endwith %}
+      <p class="text-small text-ink-2 line-clamp-3">{{ article.excerpt|fa_text }}</p>
+      <span class="mt-auto pt-2 flex items-center gap-3 text-label text-ink-3">
+        <time class="num" datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|to_jalali:"%Y/%m/%d" }}</time>
+        <span>{{ article.reading_minutes|fa_digits }} دقیقه مطالعه</span>
+      </span>
+    </div>
+  </a>
+</article>

@@ -1,0 +1,8 @@
+{% if page_obj.object_list %}
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for article in page_obj.object_list %}{% include "partials/_article_card.html" %}{% endfor %}
+  </div>
+  {% include "partials/_pagination.html" with page_obj=page_obj querystring="" %}
+{% else %}
+  {% include "partials/_empty_state.html" with title="هنوز مقاله‌ای منتشر نشده" description="به‌زودی مقاله‌های تازه اضافه می‌شود" %}
+{% endif %}

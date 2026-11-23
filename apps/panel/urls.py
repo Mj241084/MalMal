@@ -4,6 +4,7 @@ from django.urls import path
 
 from .views import (
     account,
+    articles,
     auth,
     brands,
     categories,
@@ -124,6 +125,18 @@ urlpatterns = [
     path("content/links/<int:pk>/", content.link_edit, name="link_edit"),
     path("content/links/<int:pk>/delete/", content.link_delete, name="link_delete"),
     path("content/links/<int:pk>/<str:action>/", content.link_action, name="link_action"),
+    # articles
+    path("content/articles/", articles.article_list, name="articles"),
+    path("content/articles/new/", articles.article_new, name="article_new"),
+    path("content/articles/<int:pk>/", articles.article_edit, name="article_edit"),
+    path("content/articles/<int:pk>/delete/", articles.article_delete, name="article_delete"),
+    path("content/articles/<int:pk>/preview/", articles.article_preview, name="article_preview"),
+    path("content/articles/<int:pk>/images/", articles.article_images, name="article_images"),
+    path(
+        "content/articles/<int:pk>/images/<int:image_pk>/<str:action>/",
+        articles.article_image_action,
+        name="article_image_action",
+    ),
     # customers
     path("customers/", customers.customer_list, name="customers"),
     path("customers/<int:pk>/", customers.customer_detail, name="customer_detail"),

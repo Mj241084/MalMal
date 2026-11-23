@@ -1,0 +1,84 @@
+{% extends "panel/shell.html" %}
+{% load static core_tags %}
+{% block title %}{{ obj.title|fa_text }}{% endblock %}
+{% block content %}
+<div class="flex flex-col gap-4">
+  <div class="flex items-center justify-between gap-3">
+    {% include "panel/partials/_form_head.html" with back_url=back_url title=obj.title|fa_text %}
+    <a href="{{ public_url }}" target="_blank" rel="noopener" class="btn btn-ghost h-10 text-small font-normal shrink-0">مشاهده در سایت</a>
+  </div>
+
+  <div class="flex flex-col lg:grid lg:grid-cols-[1fr_340px] gap-6 items-start">
+    <form id="article-form" method="post" class="bg-base-100 border rounded-box p-4 flex flex-col gap-4 min-w-0 w-full" novalidate>
+      {% csrf_token %}
+      {% for e in form.non_field_errors %}<div role="alert" class="alert alert-error text-small">{% icon "alert-circle" size=18 class="shrink-0" %}<span>{{ e }}</span></div>{% endfor %}
+      {% include "panel/partials/_field.html" with field=form.title %}
+      {% include "panel/partials/_field.html" with field=form.excerpt %}
+
+      <fieldset class="fieldset" data-md-editor>
+        <legend class="fieldset-legend text-small font-medium">{{ form.body_md.label }}</legend>
+        <div role="tablist" class="tabs tabs-border">
+          <button type="button" role="tab" class="tab tab-active" data-md-tab="write" aria-selected="true">نوشتن</button>
+          {# inside a form htmx sends the whole form; hx-params keeps only the text #}
+          <button type="button" role="tab" class="tab" data-md-tab="preview" aria-selected="false"
+                  hx-post="{{ preview_url }}" hx-params="body_md" hx-target="#md-preview" hx-swap="innerHTML" hx-indicator="#md-indicator">پیش‌نمایش</button>
+          <span id="md-indicator" class="htmx-indicator loading loading-spinner loading-sm self-center ms-2" aria-hidden="true"></span>
+        </div>
+        <div data-md-pane="write" class="flex flex-col gap-2 pt-2">
+          <div class="flex flex-wrap gap-1" role="toolbar" aria-label="نوار ابزار متن">
+            <button type="button" class="btn btn-sm h-10 bg-base-300 border" data-md-action="h2">سرتیتر</button>
+            <button type="button" class="btn btn-sm h-10 bg-base-300 border" data-md-action="h3">زیرسرتیتر</button>
+            <button type="button" class="btn btn-sm h-10 bg-base-300 border" data-md-action="bold">پررنگ</button>
+            <button type="button" class="btn btn-sm h-10 bg-base-300 border" data-md-action="link">لینک</button>
+            <button type="button" class="btn btn-sm h-10 bg-base-300 border" data-md-action="ul">فهرست نقطه‌ای</button>
+            <button type="button" class="btn btn-sm h-10 bg-base-300 border" data-md-action="ol">فهرست شماره‌دار</button>
+            <button type="button" class="btn btn-sm h-10 bg-base-300 border" data-md-action="quote">نقل‌قول</button>
+            <button type="button" class="btn btn-sm h-10 bg-base-300 border" data-md-action="table">جدول</button>
+          </div>
+          {{ form.body_md }}
+          <p class="label text-label text-ink-3">با دکمه‌های بالا قالب‌بندی کنید و نتیجه را در «پیش‌نمایش» ببینید. عکس را از کتابخانه با «درج در متن» بگذارید. برای لینک به محصول یا دسته، آدرس صفحه را بدون دامنه بنویسید (مثل /p/12/نام/)</p>
+        </div>
+        <div data-md-pane="preview" class="hidden pt-2">
+          <div id="md-preview" class="border rounded-field bg-base-100 p-4 min-h-48" aria-live="polite"></div>
+        </div>
+        {% for error in form.body_md.errors %}<p class="text-label text-error flex items-center gap-1 mt-1">{% icon "alert-circle" size=18 class="shrink-0" %}<span>{{ error }}</span></p>{% endfor %}
+      </fieldset>
+
+      <details class="border rounded-field p-3"{% if form.slug.errors or form.seo_title.errors or form.seo_description.errors %} open{% endif %}>
+        <summary class="text-small font-medium cursor-pointer min-h-10 flex items-center">نشانی و سئو</summary>
+        <div class="flex flex-col gap-4 mt-3">
+          {% include "panel/partials/_field.html" with field=form.slug %}
+          {% include "panel/partials/_field.html" with field=form.seo_title %}
+          {% include "panel/partials/_field.html" with field=form.seo_description %}
+        </div>
+      </details>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        {% include "panel/partials/_field.html" with field=form.status %}
+        {% include "panel/partials/_field.html" with field=form.published_at %}
+      </div>
+      {% include "panel/partials/_save_bar.html" with back_url=back_url %}
+    </form>
+
+    <div class="w-full flex flex-col gap-4">
+      <section class="bg-base-100 border rounded-box p-4 flex flex-col gap-3">
+        <h2 class="text-lead font-medium">وضعیت و نکته‌های سئو</h2>
+        <p class="flex items-center gap-2 text-small"><span class="status {{ state_dot }}"></span>{{ state_label }}</p>
+        {% for hint in hints %}
+          <p class="flex items-start gap-2 text-small text-ink-2">{% icon "info" size=18 class="shrink-0 mt-0.5 text-ink-3" %}<span>{{ hint }}</span></p>
+        {% empty %}
+          <p class="text-small text-ink-2">نکته‌ی سئوی بازمانده‌ای نیست</p>
+        {% endfor %}
+        <p class="text-label text-ink-3">این نکته‌ها از آخرین نسخه‌ی ذخیره‌شده می‌آیند و جلوی انتشار را نمی‌گیرند</p>
+      </section>
+      {% include "panel/articles/_gallery.html" %}
+      {% include "panel/marketing/_delete_box.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+  <script src="{% static 'js/jalali_picker.js' %}" defer></script>
+  <script src="{% static 'js/mm/editor.js' %}" defer></script>
+  <script src="{% static 'js/mm/upload.js' %}" defer></script>
+{% endblock %}

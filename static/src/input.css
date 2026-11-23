@@ -273,6 +273,47 @@
   display: none;
 }
 
+/* DaisyUI 5 gives .label white-space: nowrap; help text under a field must wrap or it widens the fieldset past the screen */
+@layer utilities {
+  .label {
+    white-space: normal;
+  }
+  .fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Article text: the HTML is built from Markdown in apps/articles/render.py, so it is styled by element. */
+@layer components {
+  .article-body { font-size: 1rem; line-height: 2rem; color: var(--color-base-content); overflow-wrap: break-word; }
+  .article-body > * + * { margin-block-start: 1.25rem; }
+  .article-body h2,
+  .article-body h3,
+  .article-body h4 { font-weight: 500; scroll-margin-block-start: 7rem; }
+  .article-body h2 { font-size: 1.5rem; line-height: 2rem; margin-block-start: 2.5rem; }
+  .article-body h3 { font-size: 1.125rem; line-height: 1.75rem; margin-block-start: 2rem; }
+  .article-body h4 { font-size: 1rem; line-height: 1.75rem; margin-block-start: 1.5rem; }
+  .article-body strong { font-weight: 500; }
+  .article-body em { font-style: normal; }
+  .article-body a { color: var(--brand-ink); text-decoration: underline; text-underline-offset: 0.25em; }
+  .article-body ul { list-style: disc; padding-inline-start: 1.5rem; }
+  .article-body ol { list-style: decimal; padding-inline-start: 1.5rem; }
+  .article-body li + li { margin-block-start: 0.5rem; }
+  .article-body blockquote { border-inline-start: 2px solid var(--color-base-content); padding-inline-start: 1rem; color: var(--ink-2); }
+  .article-body hr { border-block-start: 1px solid var(--hairline); }
+  .article-body figure { margin-block: 2rem; }
+  .article-body figure img { display: block; width: 100%; height: auto; border: 1px solid var(--hairline); border-radius: var(--radius-box); background-color: white; }
+  .article-body figcaption { margin-block-start: 0.5rem; text-align: center; font-size: 0.875rem; line-height: 1.5rem; color: var(--ink-3); }
+  .article-body .article-table { overflow-x: auto; border: 1px solid var(--hairline); border-radius: var(--radius-box); }
+  .article-body table { width: 100%; min-width: 28rem; border-collapse: collapse; font-size: 0.875rem; line-height: 1.5rem; }
+  .article-body th,
+  .article-body td { padding: 0.5rem 0.75rem; text-align: start; border-block-end: 1px solid var(--hairline); }
+  .article-body th { font-weight: 500; background-color: var(--color-base-300); }
+  .article-body code { font-family: var(--font-latin); direction: ltr; unicode-bidi: isolate; font-size: 0.875em; padding: 0.125rem 0.375rem; border-radius: var(--radius-selector); background-color: var(--color-base-300); }
+  .article-body pre { overflow-x: auto; direction: ltr; padding: 1rem; border-radius: var(--radius-box); background-color: var(--color-base-300); }
+  .article-body pre code { padding: 0; background: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

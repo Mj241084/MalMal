@@ -106,7 +106,7 @@
     if (!button) return;
     var url = button.getAttribute("data-share");
     copyText(url).then(
-      function () { MM.ui.toast("لینک محصول کپی شد", { level: "success" }); },
+      function () { MM.ui.toast(button.getAttribute("data-share-done") || "لینک محصول کپی شد", { level: "success" }); },
       function () { MM.ui.alert({ title: "کپی نشد؛ لینک را دستی کپی کنید", message: url }); }
     );
   });

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load core_tags %}
+
+{% block title %}مقالات{% if page_obj.number > 1 %} — صفحه‌ی {{ page_obj.number|fa_digits }}{% endif %} — {{ site_settings.store_name }}{% endblock %}
+{% block meta_description %}مقاله‌هایی برای انتخاب، خرید و نگهداری بهتر لوازم خانگی از {{ site_settings.store_name }}{% endblock %}
+{% block og_title %}مقالات {{ site_settings.store_name }}{% endblock %}
+{% block og_description %}مقاله‌هایی برای انتخاب، خرید و نگهداری بهتر لوازم خانگی{% endblock %}
+
+{% block extra_head %}
+  <link rel="canonical" href="{{ canonical_url }}">
+  {% if noindex %}<meta name="robots" content="noindex,follow">{% endif %}
+  <script type="application/ld+json">{{ breadcrumb_ld|safe }}</script>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-6 lg:py-8">
+  {% include "partials/_breadcrumbs.html" with breadcrumbs=breadcrumbs %}
+  <header class="mt-4 flex flex-col gap-2">
+    <div class="flex items-center gap-3">
+      <span class="inline-flex items-center gap-1 shrink-0" aria-hidden="true">
+        <span class="w-0.5 h-4 bg-base-content inline-block"></span>
+        <span class="w-0.5 h-4 bg-base-content inline-block"></span>
+      </span>
+      <h1 class="text-title font-medium">مقالات</h1>
+      <span id="results-indicator" class="htmx-indicator loading loading-spinner loading-sm" aria-hidden="true"></span>
+    </div>
+    <p class="text-small text-ink-2 max-w-2xl">نکته‌هایی برای انتخاب، خرید و نگهداری لوازم خانگی</p>
+  </header>
+  {# the id is shared with partials/_pagination.html, which swaps this container #}
+  <div id="category-results" class="mt-6" aria-live="polite">
+    {% include "partials/_article_results.html" %}
+  </div>
+</div>
+{% endblock %}

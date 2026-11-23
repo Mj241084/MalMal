@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "apps.orders",
     "apps.payments",
     "apps.engagement",
+    "apps.articles",
     "apps.panel",
 ]
 

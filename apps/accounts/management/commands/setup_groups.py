@@ -16,6 +16,7 @@ GROUPS = {
         ("engagement", ("stocksubscription",), VIEW),
         ("marketing", ("banner", "collection", "collectionitem", "homeblock", "trustitem"), CRUD),
         ("core", ("staticpage", "footerlink"), CRUD),
+        ("articles", ("article", "articleimage"), CRUD),
     ],
     "فروش": [
         ("orders", ("order",), VIEW),

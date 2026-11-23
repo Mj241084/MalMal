@@ -1,0 +1,27 @@
+{% extends "panel/shell.html" %}
+{% block title %}مقالات{% endblock %}
+{% block content %}
+<div class="flex flex-col gap-4">
+  <div class="flex items-center justify-between gap-3">
+    {% include "panel/partials/_page_heading.html" with title="محتوا" %}
+    <div class="flex items-center gap-3">
+      <span id="articles-indicator" class="htmx-indicator loading loading-spinner loading-sm" aria-hidden="true"></span>
+      {% if can_add %}<a href="{% url 'panel:article_new' %}" class="btn btn-primary h-10">افزودن مقاله</a>{% endif %}
+    </div>
+  </div>
+  {% include "panel/content/_tabs.html" with active="articles" %}
+  <form action="{% url 'panel:articles' %}" method="get" role="search"
+        hx-get="{% url 'panel:articles' %}" hx-target="#articles-results" hx-swap="innerHTML" hx-push-url="true"
+        hx-trigger="input changed delay:300ms, change, submit" hx-sync="this:replace" hx-indicator="#articles-indicator"
+        class="bg-base-100 border rounded-box p-3 flex flex-wrap items-center gap-3">
+    <label class="input h-10 grow min-w-48 flex items-center gap-2">
+      <input type="search" name="q" value="{{ q }}" placeholder="عنوان مقاله" class="grow text-small" autocomplete="off">
+    </label>
+    <select name="state" class="select h-10 w-44 text-small">
+      <option value="">همه‌ی وضعیت‌ها</option>
+      {% for code, label in state_choices %}<option value="{{ code }}"{% if code == state %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </form>
+  <div id="articles-results" aria-live="polite">{% include "panel/articles/_list_results.html" %}</div>
+</div>
+{% endblock %}

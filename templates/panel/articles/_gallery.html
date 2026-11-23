@@ -1,0 +1,45 @@
+{% load core_tags panel_tags %}
+<section id="sec-gallery" class="bg-base-100 border rounded-box p-4 flex flex-col gap-4">
+  <div>
+    <h2 class="text-lead font-medium">عکس‌ها</h2>
+    <p class="text-small text-ink-2 mt-1">عکس را بارگذاری کنید و با «درج در متن» در جای نشانگر متن بگذارید. تا {{ max_images|fa_digits }} عکس، هر کدام حداکثر ۵ مگابایت</p>
+  </div>
+  {% if images %}
+    <ul class="grid grid-cols-2 gap-3">
+      {% for image in images %}
+        <li class="border rounded-field p-2 flex flex-col gap-2">
+          <div class="aspect-square bg-white rounded-lg border overflow-hidden flex items-center justify-center">
+            <img src="{{ image|thumb_url }}" alt="{{ image.alt }}" loading="lazy" class="w-full h-full object-contain p-1">
+          </div>
+          {% if image.pk == obj.cover_id %}<span class="badge badge-sm badge-soft self-start">کاور</span>{% endif %}
+          {% if can_images_change %}
+            <input type="text" name="alt" value="{{ image.alt|fa_text }}" maxlength="200" placeholder="متن جایگزین" aria-label="متن جایگزین تصویر" class="input input-sm w-full text-label"
+                   hx-post="{% url 'panel:article_image_action' obj.pk image.pk 'alt' %}" hx-trigger="change" hx-swap="none">
+          {% else %}
+            <input type="text" name="alt" value="{{ image.alt|fa_text }}" readonly aria-label="متن جایگزین تصویر" class="input input-sm w-full text-label bg-base-300">
+          {% endif %}
+          <div class="flex flex-wrap items-center gap-1">
+            <button type="button" data-md-image="{{ image.pk }}" class="btn btn-sm h-10 bg-base-300 border">درج در متن</button>
+            {% if can_images_change and image.pk != obj.cover_id %}
+              <button type="button" class="btn btn-ghost btn-sm h-10 text-ink-2" hx-post="{% url 'panel:article_image_action' obj.pk image.pk 'cover' %}" hx-target="#sec-gallery" hx-swap="outerHTML" hx-disabled-elt="this">کاور کن</button>
+            {% endif %}
+            {% if can_images_delete %}
+              <button type="button" class="btn btn-ghost btn-sm h-10 text-error" hx-post="{% url 'panel:article_image_action' obj.pk image.pk 'delete' %}" hx-target="#sec-gallery" hx-swap="outerHTML"
+                      hx-confirm="این عکس حذف شود؟" data-confirm-title="حذف عکس" data-confirm-label="حذف" data-confirm-tone="danger">حذف</button>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if can_images and images|length < max_images %}
+    <form id="gallery-upload" data-dropzone method="post" action="{% url 'panel:article_images' obj.pk %}" enctype="multipart/form-data"
+          hx-post="{% url 'panel:article_images' obj.pk %}" hx-encoding="multipart/form-data" hx-target="#sec-gallery" hx-swap="outerHTML"
+          class="border border-dashed rounded-field p-4 flex flex-col items-center gap-3 text-center">
+      {% csrf_token %}
+      <span class="text-small text-ink-2">عکس‌ها را اینجا رها کنید یا انتخاب کنید</span>
+      <input type="file" name="files" multiple accept="image/png,image/jpeg,image/webp" class="file-input w-full max-w-xs" aria-label="انتخاب عکس">
+      <progress data-dropzone-progress class="progress w-full hidden" value="0" max="1"></progress>
+    </form>
+  {% endif %}
+</section>

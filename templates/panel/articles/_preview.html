@@ -1,0 +1,7 @@
+{% load core_tags %}
+{% if rendered.html %}
+  <div class="article-body">{{ rendered.html|safe }}</div>
+  <p class="text-label text-ink-3 mt-4"><span class="num">{{ rendered.words|fa_digits }}</span> کلمه</p>
+{% else %}
+  <p class="text-small text-ink-2">متنی برای پیش‌نمایش نیست</p>
+{% endif %}

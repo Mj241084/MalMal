@@ -95,7 +95,7 @@ ITEMS: list[NavItem] = [
         "panel:content",
         icon="file-text",
         group="store",
-        perms=("core.view_staticpage", "core.view_footerlink"),
+        perms=("core.view_staticpage", "core.view_footerlink", "articles.view_article"),
     ),
     NavItem("customers", "مشتریان", "panel:customers", icon="users", group="customers", perms=("accounts.view_user",)),
     NavItem(

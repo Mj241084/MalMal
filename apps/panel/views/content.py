@@ -13,17 +13,16 @@ from apps.panel.forms_marketing import FooterLinkForm, StaticPageForm
 from apps.panel.permissions import panel_view
 from apps.panel.views import common
 
-V_PAGE, V_LINK = "core.view_staticpage", "core.view_footerlink"
+V_PAGE, V_LINK, V_ARTICLE = "core.view_staticpage", "core.view_footerlink", "articles.view_article"
 FORM = "panel/marketing/form.html"
 
 
-@panel_view(any_of=(V_PAGE, V_LINK))
+@panel_view(any_of=(V_PAGE, V_LINK, V_ARTICLE))
 @require_GET
 def content_index(request):
-    if request.user.has_perm(V_PAGE):
-        return redirect("panel:pages")
-    if request.user.has_perm(V_LINK):
-        return redirect("panel:links")
+    for perm, name in ((V_PAGE, "panel:pages"), (V_LINK, "panel:links"), (V_ARTICLE, "panel:articles")):
+        if request.user.has_perm(perm):
+            return redirect(name)
     raise Http404
 
 
