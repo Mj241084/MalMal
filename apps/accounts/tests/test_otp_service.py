@@ -222,3 +222,49 @@ def test_dev_echo_code_respects_debug_and_backend(settings, capsys):
     captured = capsys.readouterr()
     assert "[DEV OTP]" in captured.out
     assert "1234" in captured.out
+
+
+def test_admin_debug_code_only_visible_in_debug_for_superuser(client, settings, monkeypatch):
+    from django.contrib.auth.models import Permission
+    from django.urls import reverse
+
+    monkeypatch.setattr(otp, "generate_code", lambda: "7391")
+    test_mobile = "09120005566"
+    otp.request_code(test_mobile)
+    challenge = OTPChallenge.objects.get(mobile=test_mobile)
+    changelist_url = reverse("admin:accounts_otpchallenge_changelist")
+    change_url = reverse("admin:accounts_otpchallenge_change", args=[challenge.pk])
+
+    superuser = User.objects.create_superuser("09120000000", password="secret")
+    client.force_login(superuser)
+
+    settings.DEBUG = True
+    response = client.get(changelist_url)
+    assert response.status_code == 200
+    assert "field-debug_code" in response.content.decode()
+    assert "7391" in response.content.decode()
+
+    detail = client.get(change_url)
+    assert detail.status_code == 200
+    assert "7391" in detail.content.decode()
+
+    settings.DEBUG = False
+    response = client.get(changelist_url)
+    assert response.status_code == 200
+    assert "field-debug_code" not in response.content.decode()
+    assert "7391" not in response.content.decode()
+
+    detail = client.get(change_url)
+    assert detail.status_code == 200
+    assert "7391" not in detail.content.decode()
+
+    staff = User.objects.create_user("09120000001", password="secret", is_staff=True)
+    perm = Permission.objects.get(codename="view_otpchallenge")
+    staff.user_permissions.add(perm)
+    client.force_login(staff)
+
+    settings.DEBUG = True
+    response = client.get(changelist_url)
+    assert response.status_code == 200
+    assert "field-debug_code" not in response.content.decode()
+    assert "7391" not in response.content.decode()

@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import hmac
+
+from django.conf import settings
 from django.contrib import admin, messages
 
-from apps.accounts import maintenance
+from apps.accounts import maintenance, otp
 from apps.accounts.models import Address, OTPChallenge, User
 
 
@@ -92,6 +95,18 @@ class OTPChallengeAdmin(admin.ModelAdmin):
         "created_at",
     )
 
+    def get_list_display(self, request):
+        columns = list(super().get_list_display(request))
+        if settings.DEBUG and request.user.is_superuser:
+            columns.insert(1, "debug_code")
+        return columns
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        if settings.DEBUG and request.user.is_superuser:
+            fields.insert(1, "debug_code")
+        return fields
+
     def has_add_permission(self, request) -> bool:
         return False
 
@@ -109,6 +124,17 @@ class OTPChallengeAdmin(admin.ModelAdmin):
     @admin.display(description="فعال")
     def is_active(self, obj) -> bool:
         return obj.is_active
+
+    @admin.display(description="کد (فقط DEBUG)")
+    def debug_code(self, obj) -> str:
+        """DEBUG-ONLY helper: resolve 4-digit OTP against HMAC for superusers when sms.ir is unavailable."""
+        if not settings.DEBUG or not obj.is_active:
+            return "—"
+        for n in range(10**otp.CODE_LENGTH):
+            candidate = f"{n:0{otp.CODE_LENGTH}d}"
+            if hmac.compare_digest(obj.code_hmac, otp.code_hmac(obj.mobile, candidate)):
+                return candidate
+        return "—"
 
 
 @admin.register(Address)
