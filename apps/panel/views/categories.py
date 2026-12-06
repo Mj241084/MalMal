@@ -9,7 +9,7 @@ from django.db.models import Count
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.catalog import services
 from apps.catalog.models import Category
@@ -46,7 +46,7 @@ def _tree_context(user) -> dict:
 
 
 @panel_view(VIEW)
-@require_GET
+@require_safe
 def category_list(request):
     context = _tree_context(request.user)
     context["can_add"] = request.user.has_perm("catalog.add_category")

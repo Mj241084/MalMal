@@ -5,7 +5,7 @@ from __future__ import annotations
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.core.models import FooterLink, StaticPage
 from apps.panel import audit, htmx
@@ -18,7 +18,7 @@ FORM = "panel/marketing/form.html"
 
 
 @panel_view(any_of=(V_PAGE, V_LINK, V_ARTICLE))
-@require_GET
+@require_safe
 def content_index(request):
     for perm, name in ((V_PAGE, "panel:pages"), (V_LINK, "panel:links"), (V_ARTICLE, "panel:articles")):
         if request.user.has_perm(perm):
@@ -37,7 +37,7 @@ def page_delete_block(page: StaticPage) -> str:
 
 
 @panel_view(V_PAGE)
-@require_GET
+@require_safe
 def page_list(request):
     context = {"pages": StaticPage.objects.order_by("title"), "can_add": request.user.has_perm("core.add_staticpage")}
     return render(request, "panel/content/pages.html", context)
@@ -101,7 +101,7 @@ def _link_prepare(link, form, request) -> None:
 
 
 @panel_view(V_LINK)
-@require_GET
+@require_safe
 def link_list(request):
     return render(request, "panel/content/links.html", _links_context(request.user))
 

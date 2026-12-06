@@ -10,7 +10,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.catalog.models import Product
 from apps.core.jalali import to_fa_digits
@@ -35,7 +35,7 @@ STATE_DOTS = {
 
 
 @panel_view(any_of=(V_BLOCK, V_BANNER, V_COLLECTION, V_TRUST))
-@require_GET
+@require_safe
 def marketing_index(request):
     for perm, name in (
         (V_BLOCK, "panel:blocks"),
@@ -65,7 +65,7 @@ def _block_prepare(block, form, request) -> None:
 
 
 @panel_view(V_BLOCK)
-@require_GET
+@require_safe
 def block_list(request):
     return render(request, "panel/marketing/blocks.html", _blocks_context(request.user))
 
@@ -159,7 +159,7 @@ def _banner_prepare(banner, form, request) -> None:
 
 
 @panel_view(V_BANNER)
-@require_GET
+@require_safe
 def banner_list(request):
     return render(request, "panel/marketing/banners.html", _banners_context(request.user))
 
@@ -243,7 +243,7 @@ def _collection_prepare(collection, form, request) -> None:
 
 
 @panel_view(V_COLLECTION)
-@require_GET
+@require_safe
 def collection_list(request):
     return render(request, "panel/marketing/collections.html", _collections_context(request.user))
 
@@ -285,7 +285,7 @@ collection_delete = common.delete_view(
 
 
 @panel_view(V_COLLECTION)
-@require_GET
+@require_safe
 def collection_preview(request):
     """How many products a rule matches right now, before anything is saved."""
     form = RulePreviewForm(request.GET)
@@ -304,7 +304,7 @@ def collection_preview(request):
 
 
 @panel_view(V_COLLECTION, "marketing.add_collectionitem")
-@require_GET
+@require_safe
 def collection_item_search(request, pk):
     collection = get_object_or_404(Collection, pk=pk)
     text = normalize_fa(request.GET.get("q", ""), for_search=True)[:60]
@@ -365,7 +365,7 @@ def _trust_prepare(item, form, request) -> None:
 
 
 @panel_view(V_TRUST)
-@require_GET
+@require_safe
 def trust_list(request):
     return render(request, "panel/marketing/trust.html", _trust_context(request.user))
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from django.shortcuts import render
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 
 from apps.panel import queries
 from apps.panel.permissions import panel_view
@@ -9,7 +9,7 @@ from apps.payments import services as payment_services
 
 
 @panel_view(authenticated_only=True)
-@require_GET
+@require_safe
 def dashboard(request):
     user = request.user
     can_orders = user.has_perm("orders.view_order")

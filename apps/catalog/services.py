@@ -7,9 +7,11 @@ aggregates stay honest. Partial saves use update_fields on purpose: a full save 
 
 from __future__ import annotations
 
+import logging
 from uuid import uuid4
 
 from django.core.exceptions import ValidationError
+from django.core.files.storage import default_storage
 from django.db import transaction
 from django.db.models import Count, Max
 
@@ -33,6 +35,7 @@ IMAGE_MAX_BYTES = 5 * 1024 * 1024
 MIN_SIDE = 800
 VARIANT_FIELDS = ["title", "sku", "options", "price", "compare_at_price", "max_per_order", "is_active", "updated_at"]
 _PRODUCT_COLUMNS = {field.name for field in Product._meta.concrete_fields}
+logger = logging.getLogger(__name__)
 
 
 class CatalogError(Exception):
@@ -190,6 +193,16 @@ def adjust_stock(variant_id: int, delta: int, *, reason: str, by, expected_stock
 # --- images ----------------------------------------------------------------
 
 
+def _remove_files(paths: list[str]) -> None:
+    for name in paths:
+        if not name:
+            continue
+        try:
+            default_storage.delete(name)
+        except OSError:
+            logger.warning("Could not remove %s", name)
+
+
 def add_images(product: Product, files) -> tuple[int, list[str], list[str]]:
     """Validate and store uploads. Returns (added, errors, warnings). The main image follows the first one (D40)."""
     added, errors, warnings = 0, [], []
@@ -206,7 +219,22 @@ def add_images(product: Product, files) -> tuple[int, list[str], list[str]]:
             continue
         top = product.images.aggregate(top=Max("sort"))["top"]
         file.name = f"{uuid4().hex[:12]}.{extension}"
-        ProductImage.objects.create(product=product, image=file, sort=0 if top is None else top + 1)
+        created: ProductImage | None = None
+        try:
+            created = ProductImage.objects.create(product=product, image=file, sort=0 if top is None else top + 1)
+        except Exception as exc:
+            logger.exception("Product image upload failed (product=%s file=%s)", product.pk, name)
+            errors.append(f"{name}: ذخیره‌ی تصویر ممکن نشد ({type(exc).__name__})")
+            if created is not None:
+                paths = [created.image.name, *created.widths.values()]
+                try:
+                    created.delete()
+                except Exception:
+                    logger.exception("Failed cleaning up broken ProductImage %s", created.pk)
+                _remove_files(paths)
+            else:
+                _remove_files([f"products/{file.name}"])
+            continue
         if min(width, height) < MIN_SIDE:
             warnings.append(f"{name}: کمتر از {to_fa_digits(MIN_SIDE)} پیکسل است و در بزرگ‌نمایی نرم دیده می‌شود")
         added += 1

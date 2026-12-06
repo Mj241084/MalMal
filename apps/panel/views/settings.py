@@ -5,7 +5,7 @@ from __future__ import annotations
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_http_methods, require_safe
 
 from apps.core.models import SiteSettings
 from apps.orders.models import ShippingMethod
@@ -34,7 +34,7 @@ TITLES = {
 
 
 @panel_view(any_of=(SITE, GATEWAY, SHIPPING))
-@require_GET
+@require_safe
 def settings_index(request):
     for perm, name in (
         (SITE, "panel:settings_identity"),
@@ -94,7 +94,7 @@ def settings_advanced(request):
 
 
 @panel_view(SHIPPING)
-@require_GET
+@require_safe
 def shipping_list(request):
     return render(request, "panel/settings/shipping.html", {"methods": ShippingMethod.objects.all(), "tab": "shipping"})
 
@@ -118,7 +118,7 @@ def _gateway_logo(gateway, form, request) -> None:
 
 
 @panel_view(GATEWAY)
-@require_GET
+@require_safe
 def gateway_list(request):
     return render(
         request, "panel/settings/gateways.html", {"gateways": PaymentGateway.objects.all(), "tab": "gateways"}

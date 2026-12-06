@@ -12,7 +12,7 @@ from django.http import HttpResponse
 from django.templatetags.static import static
 from django.urls import reverse
 from django.views.decorators.cache import cache_control
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 
 from apps.articles.models import Article
 from apps.catalog.models import Brand, Category, Product
@@ -123,7 +123,7 @@ PRIVATE_PATHS = (
 )
 
 
-@require_GET
+@require_safe
 @cache_control(public=True, max_age=3600)
 def robots_view(request):
     if settings.DEBUG:  # a staging copy must never be indexed

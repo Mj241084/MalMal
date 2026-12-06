@@ -5,7 +5,7 @@ from __future__ import annotations
 from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.accounts import ratelimit
 from apps.catalog.filters import PAGE_SIZE
@@ -53,7 +53,7 @@ def _parse_ids(raw: str | None) -> list[int]:
 # --- likes -----------------------------------------------------------------
 
 
-@require_GET
+@require_safe
 def like_state_view(request):
     """Hearts of the given products that the viewer liked, as OOB buttons. One query for any number of cards."""
     if not request.user.is_authenticated:
@@ -87,7 +87,7 @@ def like_set_view(request, pk):
 
 
 @login_required_htmx
-@require_GET
+@require_safe
 def wishlist_view(request):
     likes = (
         Like.objects.filter(user=request.user, product__status=Product.STATUS_ACTIVE)
@@ -103,7 +103,7 @@ def wishlist_view(request):
 # --- social text -----------------------------------------------------------
 
 
-@require_GET
+@require_safe
 def product_social_view(request, pk):
     product = _visible_product(request, pk)
     liked = request.user.is_authenticated and Like.objects.filter(user=request.user, product=product).exists()

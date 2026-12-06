@@ -8,7 +8,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 
 from apps.catalog.cache import TTL_SEARCH_SUGGEST, get_or_build, search_suggest_key
 from apps.catalog.filters import PAGE_SIZE, SORT_CHOICES, SORT_ORDERING, ProductFilter
@@ -29,7 +29,7 @@ def _relevance_order(ids: list[int]):
     )
 
 
-@require_GET
+@require_safe
 def search_view(request: HttpRequest) -> HttpResponse:
     raw_query = request.GET.get("q", "").strip()
     query = normalize_fa(raw_query, for_search=True)
@@ -81,7 +81,7 @@ def _build_suggestions(query: str) -> str:
     )
 
 
-@require_GET
+@require_safe
 def suggest_view(request: HttpRequest) -> HttpResponse:
     query = normalize_fa(request.GET.get("q", ""), for_search=True)
     if len(query) < 2:

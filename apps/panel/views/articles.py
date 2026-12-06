@@ -13,7 +13,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.articles import publishing, services
 from apps.articles.models import Article
@@ -67,7 +67,7 @@ def _list_context(params, user) -> dict:
 
 
 @panel_view(VIEW)
-@require_GET
+@require_safe
 def article_list(request):
     context = _list_context(request.GET, request.user)
     if request.htmx and not request.htmx.history_restore_request:

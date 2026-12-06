@@ -39,6 +39,7 @@ AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "/login/"
 
 MIDDLEWARE = [
+    "apps.core.middleware.PathRepairMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",

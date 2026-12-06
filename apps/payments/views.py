@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 
 from apps.payments import gateways, services
 
@@ -29,7 +29,7 @@ OUTCOME_MESSAGES = {
 }
 
 
-@require_GET
+@require_safe
 def callback_view(request, code):
     try:
         gateways.adapter_for(code)
@@ -46,7 +46,7 @@ def callback_view(request, code):
     return redirect("orders:result", number=outcome.order.number)
 
 
-@require_GET
+@require_safe
 def fake_bank_view(request, authority):
     if not settings.DEBUG:
         raise Http404

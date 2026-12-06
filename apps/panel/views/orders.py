@@ -10,7 +10,7 @@ from urllib.parse import urlencode
 from django.core.paginator import Paginator
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_POST, require_safe
 
 from apps.accounts import ratelimit
 from apps.core.jalali import to_fa_digits
@@ -84,7 +84,7 @@ def _list_context(params, user) -> dict:
 
 
 @panel_view(VIEW)
-@require_GET
+@require_safe
 def order_list(request):
     context = _list_context(request.GET, request.user)
     if request.htmx and not request.htmx.history_restore_request:
@@ -184,7 +184,7 @@ def _detail_response(request, number: str, message: str = "", level: str = "succ
 
 
 @panel_view(VIEW)
-@require_GET
+@require_safe
 def order_detail(request, number):
     return render(request, "panel/orders/detail.html", _detail_context(_load(number), request.user))
 
@@ -224,7 +224,7 @@ def order_resend_sms(request, number):
 
 
 @panel_view(VIEW)
-@require_GET
+@require_safe
 def order_invoice(request, number):
     order = get_object_or_404(Order.objects.prefetch_related("items"), number=number, status__in=PAID_STATES)
     return render_invoice(request, order)

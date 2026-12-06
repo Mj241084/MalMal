@@ -11,7 +11,7 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 
 from apps.accounts import ratelimit
 from apps.core.cache import safe_cache_get, safe_cache_set
@@ -43,7 +43,7 @@ def _match_province_and_city(state_raw: str | None, city_raw: str | None) -> tup
     return (province.pk if province else None), (city.pk if city else None)
 
 
-@require_GET
+@require_safe
 def city_options(request: HttpRequest) -> HttpResponse:
     raw = request.GET.get("province") or ""
     province = Province.objects.filter(pk=int(raw)).first() if raw.isascii() and raw.isdigit() else None
@@ -56,7 +56,7 @@ def city_options(request: HttpRequest) -> HttpResponse:
 
 
 @login_required
-@require_GET
+@require_safe
 def reverse_geocode(request: HttpRequest) -> JsonResponse:
     if not settings.NESHAN_SERVICE_KEY:
         return JsonResponse({"enabled": False}, status=200)

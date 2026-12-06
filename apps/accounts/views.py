@@ -17,7 +17,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django_htmx.http import HttpResponseClientRedirect, trigger_client_event
 
 from apps.accounts import otp
@@ -114,7 +114,7 @@ def _pending_step(request: HttpRequest) -> HttpResponse | None:
     )
 
 
-@require_GET
+@require_safe
 def login_view(request: HttpRequest) -> HttpResponse:
     target = _safe_next(request, request.GET.get("next"))
     if request.user.is_authenticated:
@@ -129,7 +129,7 @@ def login_view(request: HttpRequest) -> HttpResponse:
     )
 
 
-@require_GET
+@require_safe
 def otp_modal_view(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
         return HttpResponse(status=204)
@@ -274,7 +274,7 @@ def profile_view(request: HttpRequest) -> HttpResponse:
 
 
 @login_required
-@require_GET
+@require_safe
 def address_list(request: HttpRequest) -> HttpResponse:
     return render(request, "pages/account/addresses.html", _addresses_context(request.user))
 

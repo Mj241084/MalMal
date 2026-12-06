@@ -194,8 +194,30 @@ uv run python manage.py backup_db --with-media   # db-YYYYMMDD-HHMMSS.sqlite3 + 
 
 ---
 
-## ۹. تغییرات
+## ۹. هاست cPanel / Passenger
 
+در استقرار روی cPanel با Passenger (به‌جای nginx + gunicorn):
+
+- **ری‌استارت اپ:** پس از هر آپلود کد، باید پروسه ری‌استارت شود (دکمه‌ی Restart در «Setup Python App» یا `touch tmp/restart.txt` در ریشه‌ی اپ).
+- **انکودینگ مسیرهای غیر‌ASCII (اسلاگ فارسی):** `[VERIFY]` بر اساس مشاهده‌ی حلقه‌ی ۳۰۱ روی Passenger/Apache، فرانت‌سرور مسیر غیر‌ASCII را به صورت percent-encoded یا Latin-1 mojibake تحویل می‌دهد؛ تا تایید با لاگ سرور (`PATH_INFO repaired` در لاگ) `[VERIFY]` می‌ماند. `apps.core.middleware.PathRepairMiddleware` (ابتدای `MIDDLEWARE`) پیش از مسیریابی `PATH_INFO` و `request.path` را با `repair_path` ترمیم می‌کند و ۵ مورد اول هر پروسه را در سطح `WARNING` لاگ می‌کند؛ همچنین `canonical_redirect` برای جلوگیری از حلقه `REQUEST_URI` را هم بررسی می‌کند.
+- **محل لاگ‌ها:** تنظیم `LOGGING` در `config/settings/prod.py` خطاها و لاگ‌های `apps` (`INFO`) و `root` (`WARNING`) را به stderr/stdout می‌فرستد تا در لاگ stderr پیسنجر (`stderr.log` یا گزارش خطای هاست در `~/logs/`) ثبت شود.
+- **ریدایرکت HTTP→HTTPS برای `/static/`:** چون `/static/` مستقیماً توسط Apache/LiteSpeed از `public_html` سرو می‌شود و به Django نمی‌رسد، باید در `.htaccess` پوشه‌ی `public_html` (بالاتر از بلوک Passenger و با استثنای `.well-known/acme-challenge/` و `.well-known/pki-validation/`) ریدایرکت HTTPS گذاشته شود:
+
+```apache
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+RewriteCond %{REQUEST_URI} !^/\.well-known/pki-validation/
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+```
+
+- **هشدار `DEBUG=true` در production:** روشن ماندن `DEBUG=true` روی سرور واقعی علاوه بر ریسک افشای اطلاعات خطا، باعث می‌شود `robots.txt` همه‌ی مسیرها را ببندد (`Disallow: /`) و درگاه آزمایشی (`FakeGateway`) فعال بماند؛ بلافاصله پس از رفع مشکل آن را به `DEBUG=false` برگردانید.
+
+---
+
+## ۱۰. تغییرات
+
+- ۰.۵ — بخش ۹ «هاست cPanel / Passenger» (ری‌استارت `tmp/restart.txt`، `[VERIFY]` انکودینگ مسیر و `PathRepairMiddleware`، لاگ stderr Passenger، `.htaccess` برای `/static/`، هشدار `DEBUG=true`).
 - ۰.۴ — بخش ۶: «کش بدون Redis» (`CACHE_BACKEND=database|locmem`، `createcachetable`، محدودیت `locmem`).
 - ۰.۳ — P15 (تکمیل پنل): ارجاع به `docs/panel-guide.md` در بخش ۸. بخش ۸ از قبل «اولین کارمند» و «`setup_groups` بعد از هر استقرار با مجوز تازه» را داشت.
 - ۰.۲ — بخش ۸ «پنل مدیریت» (اولین کارمند، `setup_groups` پس از مجوز تازه، حد آپلود، robots/noindex، `ADMIN_URL`، بازگشت وجه). این سند تا ۰.۱ بخش «تغییرات» نداشت.

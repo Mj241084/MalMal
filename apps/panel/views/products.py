@@ -14,7 +14,7 @@ from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django_htmx.http import reswap, retarget
 
 from apps.catalog import publishing, services, specs
@@ -98,7 +98,7 @@ def _list_context(params, user) -> dict:
 
 
 @panel_view(VIEW)
-@require_GET
+@require_safe
 def product_list(request):
     context = _list_context(request.GET, request.user)
     if request.htmx and not request.htmx.history_restore_request:
@@ -252,7 +252,7 @@ def _need(request, perm):
 
 
 @panel_view(VIEW, CHANGE)
-@require_GET
+@require_safe
 def product_studio(request, pk):
     product = _load(pk)
     return render(request, "panel/products/studio.html", _studio_context(request, product))

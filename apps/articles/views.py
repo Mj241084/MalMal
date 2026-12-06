@@ -4,21 +4,22 @@ from __future__ import annotations
 
 from django.conf import settings
 from django.core.paginator import Paginator
-from django.http import Http404, HttpRequest, HttpResponse, HttpResponsePermanentRedirect
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 
 from apps.articles import seo as article_seo
 from apps.articles.models import Article
 from apps.core import seo
+from apps.core.http import canonical_redirect
 from apps.core.models import SiteSettings
 
 PAGE_SIZE = 12
 RELATED = 3
 
 
-@require_GET
+@require_safe
 def article_list(request: HttpRequest) -> HttpResponse:
     queryset = Article.objects.published().select_related("cover").order_by("-published_at", "-pk")
     paginator = Paginator(queryset, PAGE_SIZE)
@@ -40,13 +41,13 @@ def article_list(request: HttpRequest) -> HttpResponse:
     return render(request, "pages/article_list.html", context)
 
 
-@require_GET
+@require_safe
 def article_detail(request: HttpRequest, pk: int, slug: str) -> HttpResponse:
     article = get_object_or_404(Article.objects.select_related("cover"), pk=pk)
     if not article.is_live and not request.user.is_staff:
         raise Http404
-    if slug != article.slug:
-        return HttpResponsePermanentRedirect(article.get_absolute_url())
+    if (response := canonical_redirect(request, article.get_absolute_url())) is not None:
+        return response
 
     site = SiteSettings.get_solo()
     canonical = settings.SITE_URL + article.get_absolute_url()

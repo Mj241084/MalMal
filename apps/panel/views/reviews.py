@@ -8,7 +8,7 @@ from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_POST, require_safe
 
 from apps.core.jalali import to_fa_digits
 from apps.core.text import normalize_fa
@@ -77,7 +77,7 @@ def _respond(request, message: str, level: str):
 
 
 @panel_view(VIEW)
-@require_GET
+@require_safe
 def review_list(request):
     context = _list_context(request.GET, request.user)
     if request.htmx and not request.htmx.history_restore_request:

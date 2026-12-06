@@ -5,7 +5,7 @@ from __future__ import annotations
 from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django_htmx.http import reswap, retarget
 
 from apps.catalog.cache import invalidate_brand
@@ -30,7 +30,7 @@ def _list_context(user) -> dict:
 
 
 @panel_view(VIEW)
-@require_GET
+@require_safe
 def brand_list(request):
     context = _list_context(request.user)
     context["can_add"] = request.user.has_perm("catalog.add_brand")

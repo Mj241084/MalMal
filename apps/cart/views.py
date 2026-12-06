@@ -6,7 +6,7 @@ import json
 
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_POST, require_safe
 from django_htmx.http import trigger_client_event
 
 from apps.cart import services
@@ -49,7 +49,7 @@ def _line_announce(request, variant_id: int, message: str, ok: bool):
     return _announce(HttpResponse(status=204), services.count(request.user), message, ok, line=(variant_id, qty))
 
 
-@require_GET
+@require_safe
 def detail_view(request):
     if request.user.is_authenticated:
         lines, notices = services.normalize(services.get_cart(request.user))
@@ -67,7 +67,7 @@ def render_view(request):
     return _announce(response, len(lines))
 
 
-@require_GET
+@require_safe
 def state_view(request):
     """Quantities of the given variants in the signed-in viewer's cart (product page stepper)."""
     ids: list[int] = []

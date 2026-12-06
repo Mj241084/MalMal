@@ -31,6 +31,16 @@ def create_draft(title: str) -> Article:
     return Article.objects.create(title=title, status=Article.STATUS_DRAFT)
 
 
+def _remove_files(paths: list[str]) -> None:
+    for name in paths:
+        if not name:
+            continue
+        try:
+            default_storage.delete(name)
+        except OSError:
+            logger.warning("Could not remove %s", name)
+
+
 def add_images(article: Article, files) -> tuple[int, list[str], list[str]]:
     """Validate and store uploads. Returns (added, errors, warnings)."""
     added, errors, warnings = 0, [], []
@@ -46,7 +56,23 @@ def add_images(article: Article, files) -> tuple[int, list[str], list[str]]:
             errors.append(f"{name}: {exc.messages[0]}")
             continue
         file.name = f"{uuid4().hex[:12]}.{extension}"
-        image_tools.finalize(ArticleImage.objects.create(article=article, image=file))
+        created: ArticleImage | None = None
+        try:
+            created = ArticleImage.objects.create(article=article, image=file)
+            image_tools.finalize(created)
+        except Exception as exc:
+            logger.exception("Article image upload failed (article=%s file=%s)", article.pk, name)
+            errors.append(f"{name}: ذخیره‌ی تصویر ممکن نشد ({type(exc).__name__})")
+            if created is not None:
+                paths = [created.image.name, *created.widths.values()]
+                try:
+                    created.delete()
+                except Exception:
+                    logger.exception("Failed cleaning up broken ArticleImage %s", created.pk)
+                _remove_files(paths)
+            else:
+                _remove_files([f"articles/{file.name}"])
+            continue
         if width < MIN_WIDTH:
             warnings.append(f"{name}: کمتر از {to_fa_digits(MIN_WIDTH)} پیکسل عرض دارد و در بزرگ‌نمایی نرم دیده می‌شود")
         added += 1
@@ -67,14 +93,6 @@ def set_cover(article: Article, image: ArticleImage) -> None:
 
 def image_in_use(article: Article, image: ArticleImage) -> bool:
     return re.search(rf"img:{image.pk}(?!\d)", article.body_md or "") is not None
-
-
-def _remove_files(paths: list[str]) -> None:
-    for name in paths:
-        try:
-            default_storage.delete(name)
-        except OSError:
-            logger.warning("Could not remove %s", name)
 
 
 def delete_image(article: Article, image: ArticleImage) -> None:

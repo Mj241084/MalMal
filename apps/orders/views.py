@@ -6,7 +6,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.accounts.forms import AddressForm
 from apps.accounts.models import Address
@@ -86,7 +86,7 @@ def _checkout_page(request, *, buyer_form, errors=(), selected_address_id=None, 
 
 
 @login_required_htmx
-@require_GET
+@require_safe
 def checkout_view(request):
     return _checkout_page(request, buyer_form=_buyer_form(request.user))
 
@@ -191,7 +191,7 @@ def _order_context(request, number: str, **extra) -> dict:
 
 
 @login_required_htmx
-@require_GET
+@require_safe
 def invoice_view(request, number):
     order = get_object_or_404(
         Order.objects.prefetch_related("items"), number=number, user=request.user, status__in=PAID_STATES
@@ -200,20 +200,20 @@ def invoice_view(request, number):
 
 
 @login_required_htmx
-@require_GET
+@require_safe
 def order_list_view(request):
     orders = Order.objects.filter(user=request.user).prefetch_related("items")[:50]
     return render(request, "pages/orders.html", {"orders": orders})
 
 
 @login_required_htmx
-@require_GET
+@require_safe
 def order_detail_view(request, number):
     return render(request, "pages/order_detail.html", _order_context(request, number))
 
 
 @login_required_htmx
-@require_GET
+@require_safe
 def order_result_view(request, number):
     return render(request, "pages/order_detail.html", _order_context(request, number, result=True))
 

@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_POST, require_safe
 
 from apps.core.text import normalize_fa
 from apps.panel import audit, auth, badges, htmx, queries
@@ -69,7 +69,7 @@ def _list_context(params, user) -> dict:
 
 
 @panel_view(VIEW)
-@require_GET
+@require_safe
 def payment_list(request):
     context = _list_context(request.GET, request.user)
     if request.htmx and not request.htmx.history_restore_request:

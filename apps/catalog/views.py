@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from django.db.models import Count, Max, Min
-from django.http import Http404, HttpRequest, HttpResponse, HttpResponsePermanentRedirect
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 
 from apps.catalog.cache import (
     TTL_CATEGORY_FACETS,
@@ -28,6 +28,7 @@ from apps.catalog.similar import base_category, similar_products
 from apps.catalog.tree import subtree_upper_bound
 from apps.core import seo, shortlinks
 from apps.core.html import sanitize_html
+from apps.core.http import canonical_redirect
 from apps.core.models import SiteSettings
 
 
@@ -124,11 +125,11 @@ def _page_tag(request: HttpRequest) -> str:
     )
 
 
-@require_GET
+@require_safe
 def category_view(request: HttpRequest, pk: int, slug: str) -> HttpResponse:
     category = get_object_or_404(Category.objects.select_related("parent"), pk=pk, is_active=True)
-    if slug != category.slug:
-        return HttpResponsePermanentRedirect(category.get_absolute_url())
+    if (response := canonical_redirect(request, category.get_absolute_url())) is not None:
+        return response
 
     filters = ProductFilter.from_params(request.GET)
     facets = get_or_build(category_facets_key(category), lambda: _build_facets(category), TTL_CATEGORY_FACETS)
@@ -221,16 +222,16 @@ def _json_ld(product: Product, request: HttpRequest) -> str:
     return seo.dumps_ld(data)
 
 
-@require_GET
+@require_safe
 def product_view(request: HttpRequest, pk: int, slug: str) -> HttpResponse:
     product = get_object_or_404(
         Product.objects.select_related("brand", "category", "main_image"),
         pk=pk,
     )
-    if slug != product.slug:
-        return HttpResponsePermanentRedirect(product.get_absolute_url())
     if product.status != Product.STATUS_ACTIVE and not request.user.is_staff:
         raise Http404()
+    if (response := canonical_redirect(request, product.get_absolute_url())) is not None:
+        return response
 
     etag = f'"{product.pk}-{product.rev}-{product.review_count}-{product.rating_sum}-{_page_tag(request)}"'
     if request.headers.get("If-None-Match") == etag:
@@ -267,7 +268,7 @@ def _render_detail(product: Product) -> str:
     return render_to_string("partials/_product_detail.html", _product_context(product))
 
 
-@require_GET
+@require_safe
 def similar_view(request: HttpRequest, pk: int) -> HttpResponse:
     product = get_object_or_404(Product.objects.select_related("category__parent"), pk=pk)
     if not product.is_active and not request.user.is_staff:
@@ -282,7 +283,7 @@ def similar_view(request: HttpRequest, pk: int) -> HttpResponse:
     return response
 
 
-@require_GET
+@require_safe
 def variant_panel_view(request: HttpRequest, pk: int, variant_id: int) -> HttpResponse:
     from apps.marketing.cache import trust_items
     from apps.orders.shipping import product_page_note
@@ -307,7 +308,7 @@ def variant_panel_view(request: HttpRequest, pk: int, variant_id: int) -> HttpRe
     return response
 
 
-@require_GET
+@require_safe
 def brand_view(request: HttpRequest, slug: str) -> HttpResponse:
     brand = get_object_or_404(Brand, slug=slug, is_active=True)
     filters = ProductFilter.from_params(request.GET)

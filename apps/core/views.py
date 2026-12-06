@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 from django.conf import settings
-from django.http import Http404, HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponsePermanentRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template import loader
-from django.views.decorators.http import require_GET
+from django.urls import reverse
+from django.views.decorators.http import require_safe
 
 from apps.core import shortlinks
 from apps.core.models import SiteSettings, StaticPage
 
 
-@require_GET
+@require_safe
 def home_view(request: HttpRequest) -> HttpResponse:
     from apps.core import seo
     from apps.marketing.services import home_context
@@ -22,13 +23,19 @@ def home_view(request: HttpRequest) -> HttpResponse:
     return render(request, "pages/home.html", context)
 
 
-@require_GET
+@require_safe
 def static_page_view(request: HttpRequest, slug: str) -> HttpResponse:
     page = get_object_or_404(StaticPage, slug=slug, is_active=True)
     return render(request, "pages/static_page.html", {"page": page})
 
 
-@require_GET
+@require_safe
+def about_redirect_view(request: HttpRequest) -> HttpResponse:
+    page = get_object_or_404(StaticPage, slug="about", is_active=True)
+    return HttpResponsePermanentRedirect(reverse("core:static_page", args=[page.slug]))
+
+
+@require_safe
 def short_link_redirect_view(request: HttpRequest, code: str) -> HttpResponse:
     from django.apps import apps
 
@@ -43,7 +50,7 @@ def short_link_redirect_view(request: HttpRequest, code: str) -> HttpResponse:
     return redirect(obj.get_absolute_url())  # 302: the canonical URL may change
 
 
-@require_GET
+@require_safe
 def styleguide_view(request: HttpRequest) -> HttpResponse:
     if not settings.DEBUG:
         raise Http404()
@@ -106,7 +113,7 @@ def styleguide_view(request: HttpRequest) -> HttpResponse:
     )
 
 
-@require_GET
+@require_safe
 def styleguide_ping_view(request: HttpRequest) -> HttpResponse:
     if not settings.DEBUG:
         raise Http404()

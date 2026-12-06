@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_POST, require_safe
 
 from apps.accounts import services
 from apps.accounts.models import User
@@ -38,7 +38,7 @@ def _list_context(params) -> dict:
 
 
 @panel_view(VIEW)
-@require_GET
+@require_safe
 def customer_list(request):
     context = _list_context(request.GET)
     if request.htmx and not request.htmx.history_restore_request:
@@ -51,7 +51,7 @@ def _customer(pk) -> User:
 
 
 @panel_view(VIEW)
-@require_GET
+@require_safe
 def customer_detail(request, pk):
     customer = _customer(pk)
     user = request.user

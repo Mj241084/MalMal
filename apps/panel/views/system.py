@@ -11,7 +11,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.accounts import services
 from apps.accounts.models import User
@@ -30,7 +30,7 @@ ACTIONS = {audit.ADDITION: "افزودن", audit.CHANGE: "ویرایش", audit.D
 
 
 @panel_view(superuser=True)
-@require_GET
+@require_safe
 def system_index(request):
     return redirect("panel:staff")
 
@@ -67,7 +67,7 @@ def _sms_context(params) -> dict:
 
 
 @panel_view("notifications.view_smslog")
-@require_GET
+@require_safe
 def sms_list(request):
     context = _sms_context(request.GET)
     if request.htmx and not request.htmx.history_restore_request:
@@ -79,7 +79,7 @@ def sms_list(request):
 
 
 @panel_view(superuser=True)
-@require_GET
+@require_safe
 def staff_list(request):
     staff = User.objects.filter(is_staff=True).prefetch_related("groups").order_by("-is_active", "mobile")
     return render(request, "panel/system/staff.html", {"staff": staff, "groups_exist": Group.objects.exists()})
@@ -219,7 +219,7 @@ def _audit_context(params) -> dict:
 
 
 @panel_view(superuser=True)
-@require_GET
+@require_safe
 def audit_list(request):
     context = _audit_context(request.GET)
     if request.htmx and not request.htmx.history_restore_request:
@@ -231,7 +231,7 @@ def audit_list(request):
 
 
 @panel_view(superuser=True)
-@require_GET
+@require_safe
 def launch(request):
     """Heavy (Redis, migrations, FTS): runs only on this page, and again with its «بررسی دوباره» button."""
     findings, failed = [], False

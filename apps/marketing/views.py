@@ -5,7 +5,7 @@ from __future__ import annotations
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils.safestring import mark_safe
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 
 from apps.catalog.filters import SORT_CHOICES, SORT_ORDERING, ProductFilter
 from apps.core import seo
@@ -13,13 +13,13 @@ from apps.marketing import services
 from apps.marketing.models import Collection
 
 
-@require_GET
+@require_safe
 def collection_list_view(request):
     context = {"collections": Collection.objects.live(), "breadcrumbs": [{"name": "مجموعه‌ها", "url": None}]}
     return render(request, "pages/collection_list.html", context)
 
 
-@require_GET
+@require_safe
 def collection_view(request, slug):
     collection = get_object_or_404(Collection.objects.live(), slug=slug)  # inactive or outside its window = 404
     filters = ProductFilter.from_params(request.GET)
